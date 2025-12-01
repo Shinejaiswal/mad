@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-speedometer2"></i> Patient Dashboard</h2>
+<p class="lead">Welcome, {{ patient.name }}</p>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-hospital"></i> Available Departments</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for dept in departments %}
+                    <div class="col-md-4 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6>{{ dept.name }}</h6>
+                                <p class="small text-muted">{{ dept.description }}</p>
+                                <p class="small"><strong>Doctors:</strong> {{ dept.doctors_registered }}</p>
+                                <a href="{{ url_for('patient_doctors', specialization=dept.name) }}" class="btn btn-sm btn-primary">View Doctors</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if doctors_with_availability %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Doctor Availability (Next 7 Days)</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for item in doctors_with_availability[:6] %}
+                    {% set doctor = item.doctor %}
+                    {% set availability = item.availability %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card border">
+                            <div class="card-body">
+                                <h6 class="card-title">{{ doctor.name }} <span class="badge bg-info">{{ doctor.specialization }}</span></h6>
+                                <div class="small">
+                                    {% for date, slots in availability.items() %}
+                                    <div class="mb-1">
+                                        <strong>{{ date }}</strong>: 
+                                        {% for slot in slots %}
+                                        <span class="badge bg-light text-dark">{{ slot.start }}-{{ slot.end }}</span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn btn-sm btn-primary mt-2">Book Appointment</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if doctors_with_availability|length > 6 %}
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('patient_doctors') }}" class="btn btn-outline-primary">View All Doctors</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-event"></i> Upcoming Appointments</h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_appointments %}
+                <div class="list-group">
+                    {% for appointment in upcoming_appointments %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Dr. {{ appointment.doctor.name }}</h6>
+                            <span class="badge bg-primary">{{ appointment.status }}</span>
+                        </div>
+                        <p class="mb-1"><strong>{{ appointment.date.strftime('%B %d, %Y') }}</strong> at {{ appointment.time.strftime('%H:%M') }}</p>
+                        <p class="mb-1 small">{{ appointment.reason[:50] }}{% if appointment.reason and appointment.reason|length > 50 %}...{% endif %}</p>
+                        <div class="mt-2">
+                            <a href="{{ url_for('reschedule_appointment', appointment_id=appointment.id) }}" class="btn btn-sm btn-warning">Reschedule</a>
+                            <form method="POST" action="{{ url_for('cancel_appointment', appointment_id=appointment.id) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+                                <button type="submit" class="btn btn-sm btn-danger">Cancel</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No upcoming appointments.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history"></i> Past Appointments</h5>
+            </div>
+            <div class="card-body">
+                {% if past_appointments %}
+                <div class="list-group">
+                    {% for appointment in past_appointments[:5] %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">Dr. {{ appointment.doctor.name }}</h6>
+                            <small>{{ appointment.date.strftime('%b %d, %Y') }}</small>
+                        </div>
+                        {% if appointment.id in treatments %}
+                            {% set treatment = treatments[appointment.id] %}
+                            <p class="mb-1 small"><strong>Diagnosis:</strong> {{ treatment.diagnosis[:50] }}{% if treatment.diagnosis|length > 50 %}...{% endif %}</p>
+                        {% endif %}
+                        <a href="{{ url_for('patient_history') }}" class="btn btn-sm btn-info mt-2">View Details</a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if past_appointments|length > 5 %}
+                <div class="text-center mt-3">
+                    <a href="{{ url_for('patient_history') }}" class="btn btn-sm btn-outline-success">View All History</a>
+                </div>
+                {% endif %}
+                {% else %}
+                <p class="text-muted">No past appointments.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Appointments - Admin{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-calendar-check"></i> All Appointments</h2>
+
+<div class="card">
+    <div class="card-body">
+        {% if appointments %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                    <tr>
+                        <td>{{ appointment.id }}</td>
+                        <td>{{ appointment.patient.name }}</td>
+                        <td>{{ appointment.doctor.name }} <small class="text-muted">({{ appointment.doctor.specialization }})</small></td>
+                        <td>{{ appointment.date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ appointment.time.strftime('%H:%M') }}</td>
+                        <td>
+                            {% if appointment.status == 'Booked' %}
+                                <span class="badge bg-primary">Booked</span>
+                            {% elif appointment.status == 'Completed' %}
+                                <span class="badge bg-success">Completed</span>
+                            {% elif appointment.status == 'Cancelled' %}
+                                <span class="badge bg-danger">Cancelled</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ appointment.reason[:50] }}{% if appointment.reason and appointment.reason|length > 50 %}...{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted">No appointments found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

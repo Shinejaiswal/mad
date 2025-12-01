@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Doctors - Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-person-badge"></i> Doctors</h2>
+    <a href="{{ url_for('add_doctor') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add Doctor
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if doctors %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Specialization</th>
+                        <th>Qualification</th>
+                        <th>Experience</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doctor in doctors %}
+                    <tr>
+                        <td>{{ doctor.id }}</td>
+                        <td>{{ doctor.name }}</td>
+                        <td><span class="badge bg-info">{{ doctor.specialization }}</span></td>
+                        <td>{{ doctor.qualification }}</td>
+                        <td>{{ doctor.experience }} years</td>
+                        <td>{{ doctor.phone }}</td>
+                        <td>{{ doctor.email }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_doctor', doctor_id=doctor.id) }}" class="btn btn-sm btn-warning">
+                                <i class="bi bi-pencil"></i> Edit
+                            </a>
+                            <form method="POST" action="{{ url_for('delete_doctor', doctor_id=doctor.id) }}" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this doctor?');">
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    <i class="bi bi-trash"></i> Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted">No doctors found. <a href="{{ url_for('add_doctor') }}">Add a doctor</a></p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

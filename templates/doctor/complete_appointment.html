@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Complete Appointment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="bi bi-check-circle"></i> Complete Appointment</h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h5>Appointment Details</h5>
+                    <p><strong>Patient:</strong> {{ appointment.patient.name }}</p>
+                    <p><strong>Date:</strong> {{ appointment.date.strftime('%Y-%m-%d') }}</p>
+                    <p><strong>Time:</strong> {{ appointment.time.strftime('%H:%M') }}</p>
+                    <p><strong>Reason:</strong> {{ appointment.reason }}</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('complete_appointment', appointment_id=appointment.id) }}" novalidate>
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.diagnosis.label(class="form-label") }}
+                        {{ form.diagnosis(class="form-control", rows=4, required=True) }}
+                        {% if form.diagnosis.errors %}
+                            <div class="text-danger">{{ form.diagnosis.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.prescription.label(class="form-label") }}
+                        {{ form.prescription(class="form-control", rows=4, required=True) }}
+                        {% if form.prescription.errors %}
+                            <div class="text-danger">{{ form.prescription.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.notes.label(class="form-label") }}
+                        {{ form.notes(class="form-control", rows=3) }}
+                        {% if form.notes.errors %}
+                            <div class="text-danger">{{ form.notes.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('doctor_appointments') }}" class="btn btn-secondary">Cancel</a>
+                        {{ form.submit(class="btn btn-success") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Add Doctor - Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-person-plus"></i> Add Doctor</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_doctor') }}" novalidate>
+                    {{ form.hidden_tag() }}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.username.label(class="form-label") }}
+                            {{ form.username(class="form-control", required=True, minlength=4, maxlength=80) }}
+                            {% if form.username.errors %}
+                                <div class="text-danger">{{ form.username.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.email.label(class="form-label") }}
+                            {{ form.email(class="form-control", type="email", required=True) }}
+                            {% if form.email.errors %}
+                                <div class="text-danger">{{ form.email.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control", required=True, minlength=6) }}
+                        {% if form.password.errors %}
+                            <div class="text-danger">{{ form.password.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.name.label(class="form-label") }}
+                        {{ form.name(class="form-control", required=True, maxlength=100) }}
+                        {% if form.name.errors %}
+                            <div class="text-danger">{{ form.name.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.specialization.label(class="form-label") }}
+                            {{ form.specialization(class="form-select", required=True) }}
+                            {% if form.specialization.errors %}
+                                <div class="text-danger">{{ form.specialization.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.experience.label(class="form-label") }}
+                            {{ form.experience(class="form-control", type="number", required=True, min=0, max=50) }}
+                            {% if form.experience.errors %}
+                                <div class="text-danger">{{ form.experience.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.qualification.label(class="form-label") }}
+                        {{ form.qualification(class="form-control", required=True, maxlength=200) }}
+                        {% if form.qualification.errors %}
+                            <div class="text-danger">{{ form.qualification.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.phone.label(class="form-label") }}
+                        {{ form.phone(class="form-control", required=True, minlength=10, maxlength=15, pattern="[0-9]+") }}
+                        {% if form.phone.errors %}
+                            <div class="text-danger">{{ form.phone.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('admin_doctors') }}" class="btn btn-secondary">Cancel</a>
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

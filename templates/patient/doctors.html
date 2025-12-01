@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Doctors - Patient{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-person-badge"></i> Find a Doctor</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('patient_doctors') }}">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Search by Name</label>
+                    <input type="text" name="search" class="form-control" placeholder="Doctor name..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Filter by Specialization</label>
+                    <select name="specialization" class="form-select">
+                        <option value="">All Specializations</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.name }}" {% if selected_specialization == dept.name %}selected{% endif %}>
+                            {{ dept.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if doctors %}
+<div class="row">
+    {% for item in doctors %}
+    {% set doctor = item.doctor %}
+    {% set availability = item.availability %}
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ doctor.name }}</h5>
+                <p class="card-text">
+                    <span class="badge bg-info">{{ doctor.specialization }}</span>
+                </p>
+                <p class="card-text">
+                    <strong>Qualification:</strong> {{ doctor.qualification }}<br>
+                    <strong>Experience:</strong> {{ doctor.experience }} years<br>
+                    <strong>Phone:</strong> {{ doctor.phone }}<br>
+                    <strong>Email:</strong> {{ doctor.email }}
+                </p>
+                
+                {% if availability %}
+                <div class="mb-3">
+                    <strong>Availability (Next 7 Days):</strong>
+                    <div class="small mt-2">
+                        {% for date, slots in availability.items() %}
+                        <div class="mb-1">
+                            <strong>{{ date }}</strong>: 
+                            {% for slot in slots %}
+                            {{ slot.start }}-{{ slot.end }}{% if not loop.last %}, {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-muted small">No availability set for next 7 days</p>
+                {% endif %}
+                
+                <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn btn-primary">
+                    <i class="bi bi-calendar-plus"></i> Book Appointment
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> No doctors found matching your criteria.
+</div>
+{% endif %}
+{% endblock %}
+

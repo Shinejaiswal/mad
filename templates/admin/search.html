@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Search - Admin{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-search"></i> Search</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('admin_search') }}">
+            {{ form.hidden_tag() }}
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    {{ form.query.label(class="form-label") }}
+                    {{ form.query(class="form-control", placeholder="Enter search term...", required=True) }}
+                </div>
+                <div class="col-md-4 mb-3">
+                    {{ form.search_type.label(class="form-label") }}
+                    {{ form.search_type(class="form-select") }}
+                </div>
+            </div>
+            <div class="d-grid">
+                {{ form.submit(class="btn btn-primary") }}
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if results %}
+<div class="row">
+    {% if results.doctors %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Doctors ({{ results.doctors|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% for doctor in results.doctors %}
+                <div class="mb-3 p-3 border rounded">
+                    <h6>{{ doctor.name }}</h6>
+                    <p class="mb-1"><strong>Specialization:</strong> {{ doctor.specialization }}</p>
+                    <p class="mb-1"><strong>Phone:</strong> {{ doctor.phone }}</p>
+                    <p class="mb-0"><strong>Email:</strong> {{ doctor.email }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    {% if results.patients %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Patients ({{ results.patients|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% for patient in results.patients %}
+                <div class="mb-3 p-3 border rounded">
+                    <h6>{{ patient.name }}</h6>
+                    <p class="mb-1"><strong>Age:</strong> {{ patient.age }}</p>
+                    <p class="mb-1"><strong>Gender:</strong> {{ patient.gender }}</p>
+                    <p class="mb-0"><strong>Phone:</strong> {{ patient.phone }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+

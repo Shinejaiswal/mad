@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-speedometer2"></i> Doctor Dashboard</h2>
+<p class="lead">Welcome, Dr. {{ doctor.name }}</p>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-event"></i> Today's Appointments</h5>
+            </div>
+            <div class="card-body">
+                {% if today_appointments %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Patient</th>
+                                <th>Reason</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in today_appointments %}
+                            <tr>
+                                <td>{{ appointment.time.strftime('%H:%M') }}</td>
+                                <td>{{ appointment.patient.name }}</td>
+                                <td>{{ appointment.reason[:50] }}{% if appointment.reason and appointment.reason|length > 50 %}...{% endif %}</td>
+                                <td>
+                                    <a href="{{ url_for('complete_appointment', appointment_id=appointment.id) }}" class="btn btn-sm btn-success">
+                                        <i class="bi bi-check-circle"></i> Complete
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No appointments scheduled for today.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-week"></i> This Week's Appointments</h5>
+            </div>
+            <div class="card-body">
+                {% if week_appointments %}
+                <div class="list-group">
+                    {% for appointment in week_appointments %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ appointment.patient.name }}</h6>
+                            <small>{{ appointment.date.strftime('%b %d') }} at {{ appointment.time.strftime('%H:%M') }}</small>
+                        </div>
+                        <p class="mb-1 small">{{ appointment.reason[:50] }}{% if appointment.reason and appointment.reason|length > 50 %}...{% endif %}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No appointments scheduled for this week.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-people"></i> Assigned Patients</h5>
+            </div>
+            <div class="card-body">
+                {% if assigned_patients %}
+                <div class="list-group">
+                    {% for patient in assigned_patients %}
+                    <a href="{{ url_for('doctor_patient_history', patient_id=patient.id) }}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ patient.name }}</h6>
+                            <small>{{ patient.age }} years, {{ patient.gender }}</small>
+                        </div>
+                        <p class="mb-1 small text-muted">View History</p>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No patients assigned yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

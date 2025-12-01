@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Availability - Doctor{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-calendar-range"></i> Set Availability for Next 7 Days</h2>
+
+<div class="card mb-4">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0">Current Availability</h5>
+    </div>
+    <div class="card-body">
+        {% if availability %}
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time Slots</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for avail in availability %}
+                    <tr>
+                        <td>{{ avail.date.strftime('%B %d, %Y') }}</td>
+                        <td>{{ avail.start_time.strftime('%H:%M') }} - {{ avail.end_time.strftime('%H:%M') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">No availability set for the next 7 days.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Add/Update Availability</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('doctor_availability') }}" id="availabilityForm">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label class="form-label">Start Time</label>
+                    <input type="time" name="start_time" class="form-control" required value="09:00">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">End Time</label>
+                    <input type="time" name="end_time" class="form-control" required value="17:00">
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Select Days (for next 7 days)</label>
+                <div class="row">
+                    {% for i in range(7) %}
+                    <div class="col-md-3 mb-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="days[]" value="{{ i }}" id="day{{ i }}">
+                            <label class="form-check-label" for="day{{ i }}" id="label{{ i }}">
+                                Day {{ i + 1 }}
+                            </label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle"></i> 
+                Note: Setting new availability will replace existing availability for the selected days.
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-secondary">Back</a>
+                <button type="submit" class="btn btn-primary">Update Availability</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Set today's date for reference
+    const today = new Date();
+    const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    
+    // Update day labels dynamically
+    document.querySelectorAll('input[name="days[]"]').forEach((checkbox, index) => {
+        const date = new Date(today);
+        date.setDate(today.getDate() + index);
+        const label = checkbox.nextElementSibling;
+        if (label) {
+            label.textContent = `${dayNames[date.getDay()]}, ${monthNames[date.getMonth()]} ${date.getDate()}`;
+        }
+    });
+</script>
+{% endblock %}

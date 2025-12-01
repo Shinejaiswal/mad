@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Reschedule Appointment{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0"><i class="bi bi-calendar-event"></i> Reschedule Appointment</h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h5>Current Appointment</h5>
+                    <p><strong>Doctor:</strong> Dr. {{ appointment.doctor.name }}</p>
+                    <p><strong>Current Date:</strong> {{ appointment.date.strftime('%Y-%m-%d') }}</p>
+                    <p><strong>Current Time:</strong> {{ appointment.time.strftime('%H:%M') }}</p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('reschedule_appointment', appointment_id=appointment.id) }}" novalidate>
+                    {{ form.hidden_tag() }}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.date.label(class="form-label") }}
+                            {{ form.date(class="form-control", type="date", required=True) }}
+                            {% if form.date.errors %}
+                                <div class="text-danger">{{ form.date.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.time.label(class="form-label") }}
+                            {{ form.time(class="form-control", type="time", required=True) }}
+                            {% if form.time.errors %}
+                                <div class="text-danger">{{ form.time.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        {{ form.reason.label(class="form-label") }}
+                        {{ form.reason(class="form-control", rows=4, required=True) }}
+                        {% if form.reason.errors %}
+                            <div class="text-danger">{{ form.reason.errors[0] }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('patient_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                        {{ form.submit(class="btn btn-warning") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

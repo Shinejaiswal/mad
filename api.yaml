@@ -1,0 +1,196 @@
+openapi: 3.0.0
+info:
+  title: Hospital Management System API
+  version: 1.0.0
+  description: RESTful API endpoints for Hospital Management System
+
+servers:
+  - url: http://localhost:5001
+    description: Local development server
+
+paths:
+  /api/appointments:
+    get:
+      summary: Get all appointments
+      description: Retrieve appointments filtered by user role (admin sees all, doctor sees their appointments, patient sees their appointments)
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  appointments:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        patient_name:
+                          type: string
+                        doctor_name:
+                          type: string
+                        date:
+                          type: string
+                        time:
+                          type: string
+                        status:
+                          type: string
+                        reason:
+                          type: string
+    
+    post:
+      summary: Create a new appointment
+      description: Create appointment (Patient only)
+      security:
+        - sessionAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - doctor_id
+                - date
+                - time
+                - reason
+              properties:
+                doctor_id:
+                  type: integer
+                date:
+                  type: string
+                time:
+                  type: string
+                reason:
+                  type: string
+      responses:
+        '201':
+          description: Appointment created successfully
+        '409':
+          description: Time slot already booked
+
+  /api/appointments/{id}:
+    get:
+      summary: Get appointment by ID
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Appointment details
+        '404':
+          description: Appointment not found
+    
+    put:
+      summary: Update appointment
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                date:
+                  type: string
+                time:
+                  type: string
+      responses:
+        '200':
+          description: Appointment updated successfully
+    
+    delete:
+      summary: Cancel appointment
+      security:
+        - sessionAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Appointment cancelled successfully
+
+  /api/doctors:
+    get:
+      summary: Get all doctors
+      description: Public endpoint to get doctors with availability
+      parameters:
+        - name: specialization
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of doctors with availability
+
+  /api/patients:
+    get:
+      summary: Get all patients
+      description: Admin only endpoint
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: List of patients
+        '403':
+          description: Unauthorized
+
+  /api/stats:
+    get:
+      summary: Get dashboard statistics
+      description: Admin only endpoint
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total_doctors:
+                    type: integer
+                  total_patients:
+                    type: integer
+                  total_appointments:
+                    type: integer
+                  upcoming_appointments:
+                    type: integer
+                  completed_appointments:
+                    type: integer
+                  cancelled_appointments:
+                    type: integer
+
+components:
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: session
+

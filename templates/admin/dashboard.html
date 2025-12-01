@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4"><i class="bi bi-speedometer2"></i> Admin Dashboard</h2>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Total Doctors</h6>
+                        <h2 class="card-title">{{ total_doctors }}</h2>
+                    </div>
+                    <i class="bi bi-person-badge fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Total Patients</h6>
+                        <h2 class="card-title">{{ total_patients }}</h2>
+                    </div>
+                    <i class="bi bi-people fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Total Appointments</h6>
+                        <h2 class="card-title">{{ total_appointments }}</h2>
+                    </div>
+                    <i class="bi bi-calendar-check fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2">Upcoming</h6>
+                        <h2 class="card-title">{{ upcoming_appointments }}</h2>
+                    </div>
+                    <i class="bi bi-calendar-event fs-1"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('add_doctor') }}" class="btn btn-primary w-100">
+                            <i class="bi bi-person-plus"></i> Add Doctor
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin_doctors') }}" class="btn btn-outline-primary w-100">
+                            <i class="bi bi-list-ul"></i> View Doctors
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin_patients') }}" class="btn btn-outline-success w-100">
+                            <i class="bi bi-people"></i> View Patients
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin_appointments') }}" class="btn btn-outline-info w-100">
+                            <i class="bi bi-calendar-check"></i> View Appointments
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Appointment Status Distribution</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-around align-items-center">
+                    <div class="text-center">
+                        <h3 class="text-primary">{{ booked_count }}</h3>
+                        <p class="mb-0">Booked</p>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="text-success">{{ completed_count }}</h3>
+                        <p class="mb-0">Completed</p>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="text-danger">{{ cancelled_count }}</h3>
+                        <p class="mb-0">Cancelled</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Monthly Appointments Trend</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for i in range(month_labels|length) %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>{{ month_labels[i] }}</span>
+                        <span class="badge bg-primary rounded-pill">{{ month_counts[i] }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

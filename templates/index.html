@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="jumbotron bg-primary text-white p-5 rounded mb-4">
+            <h1 class="display-4"><i class="bi bi-hospital"></i> Hospital Management System</h1>
+            <p class="lead">Efficiently manage patients, doctors, appointments, and treatments</p>
+            <hr class="my-4 bg-white">
+            <p>Welcome to our comprehensive hospital management platform</p>
+            {% if not current_user.is_authenticated %}
+                <a class="btn btn-light btn-lg" href="{{ url_for('login') }}" role="button">Login</a>
+                <a class="btn btn-outline-light btn-lg" href="{{ url_for('register') }}" role="button">Register as Patient</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <i class="bi bi-person-badge fs-1 text-primary"></i>
+                <h5 class="card-title mt-3">For Patients</h5>
+                <p class="card-text">Register, book appointments, view your medical history, and manage your health records.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <i class="bi bi-heart-pulse fs-1 text-success"></i>
+                <h5 class="card-title mt-3">For Doctors</h5>
+                <p class="card-text">Manage appointments, view patient history, provide diagnoses and prescriptions.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <i class="bi bi-shield-check fs-1 text-warning"></i>
+                <h5 class="card-title mt-3">For Administrators</h5>
+                <p class="card-text">Manage doctors, patients, appointments, and oversee the entire system.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
