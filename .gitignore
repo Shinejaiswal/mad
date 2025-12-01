@@ -48,3 +48,8 @@ Thumbs.db
 .env
 .env.local
 
+# Large files and documents
+*.pdf
+*.docx
+*.doc
+
